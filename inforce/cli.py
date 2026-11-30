@@ -352,8 +352,8 @@ def _print_brief(b: dict) -> None:
                 console.print(f"       {x['was']}  ->  {x['now'] or 'ended with no replacement: remove it'}")
                 for rel in x.get("related") or []:
                     console.print(f"         related, not a successor: {rel['text']} ({rel['id']})")
-    if b["unverified"]:
-        console.print("\n[yellow]* the law pack's rules are not yet verified against the Act's text.[/yellow]")
+    if star and b["truth"]:  # every TRUTH line carries the star; nothing else does
+        console.print("\n[yellow]* marks rules not yet verified against the Act's text.[/yellow]")
     footer()
 
 
@@ -536,9 +536,13 @@ def _print_diff(r: dict) -> None:
     for col in ("Act", f"on {d1}", f"on {d2}", "changed"):
         t.add_column(col)
 
+    starred = False
+
     def cell(vs: list[dict]) -> str:
+        nonlocal starred
         if not vs:
             return "[dim]none on record[/dim]"
+        starred = starred or any(not x["verified"] for x in vs)
         return ", ".join(f"{x['version']} (recorded {x['recordedAt'] or '[yellow]date unknown[/yellow]'})"
                          + ("" if x["verified"] else " *") for x in vs)
     for a in r["acts"]:
@@ -547,10 +551,9 @@ def _print_diff(r: dict) -> None:
     if r["provisions"]:
         for p in r["provisions"]:
             console.print(f"  {p['akn']}: on record {d1}: {p['d1']}, {d2}: {p['d2']}  [dim]{p['summary'] or ''}[/dim]")
-    else:
-        console.print(f"[dim]Provision level: {r['provisionsWithRecordDates']} provisions carry record dates; "
-                      "none differs between these dates. Text-level differences between versions are not "
-                      "recorded in the law pack yet.[/dim]")
+    elif r["provisionsWithRecordDates"]:
+        console.print(f"[dim]None of the {r['provisionsWithRecordDates']} provisions with record dates "
+                      "differs between these dates.[/dim]")
     if r.get("numbering"):
         t = Table(title="Section numbers that differ between the editions", title_justify="left")
         for col in ("provision", f"on {d1}", f"on {d2}"):
@@ -581,7 +584,8 @@ def _print_diff(r: dict) -> None:
     if r.get("numberingUnchecked"):
         console.print(f"[dim]{len(r['numberingUnchecked'])} provision(s) are numbered in only one of these editions "
                       "(not yet checked in the other): " + ", ".join(r["numberingUnchecked"]) + "[/dim]")
-    console.print("[dim]* unverified[/dim]")
+    if starred:
+        console.print("[dim]* unverified[/dim]")
     footer()
 
 

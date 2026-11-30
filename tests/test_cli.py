@@ -1,5 +1,6 @@
 import json
 
+import pytest
 from typer.testing import CliRunner
 
 from inforce.cli import app
@@ -79,3 +80,48 @@ def test_check_prints_the_source_title(law_pack):
     res = CliRunner(env={"COLUMNS": "400"}).invoke(app, ["check", "Under PITA.", "--on", "2026-03-01",
                                                          "--law", str(path)])
     assert "source: Nigeria Tax Act, 2025" in res.output and "tat.gov.ng" in res.output
+
+
+def _printed(monkeypatch, fn, arg) -> str:
+    from rich.console import Console
+
+    from inforce import cli
+    rec = Console(record=True, width=400)
+    monkeypatch.setattr(cli, "console", rec)
+    fn(arg)
+    return rec.export_text()
+
+
+def _diff(verified: bool, with_dates: int = 0) -> dict:
+    v = {"version": "gazetted", "recordedAt": "2025-06-26", "verified": verified}
+    return {"d1": "2025-12-31", "d2": "2026-01-07", "provisions": [], "provisionsWithRecordDates": with_dates,
+            "acts": [{"short": "NTA", "akn": "akn/ng/act/2025/7", "d1": [v], "d2": [v], "changed": False}]}
+
+
+def test_diff_unverified_footer_only_with_an_asterisk(monkeypatch):
+    from inforce import cli
+    assert "* unverified" not in _printed(monkeypatch, cli._print_diff, _diff(True))
+    assert "* unverified" in _printed(monkeypatch, cli._print_diff, _diff(False))
+
+
+def test_diff_has_no_empty_provision_level_line(monkeypatch):
+    from inforce import cli
+    out = _printed(monkeypatch, cli._print_diff, _diff(True))
+    assert "Provision level" not in out and "provisions with record dates" not in out
+    assert "None of the 3 provisions with record dates differs" in _printed(
+        monkeypatch, cli._print_diff, _diff(True, with_dates=3))
+
+
+def _brief(unverified: bool, truth: bool) -> dict:
+    t = [{"was": "CRA", "endedOn": "2026-01-01", "now": None, "nowRef": None}] if truth else []
+    return {"target": "x.py", "on": "2026-03-01", "verdict": "STALE" if truth else "CURRENT", "truth": t,
+            "why": [], "rests_on_it": [], "repo": None, "recheck": [], "unverified": unverified}
+
+
+@pytest.mark.parametrize("unverified,truth,shown", [(True, True, True), (True, False, False), (False, True, False)])
+def test_brief_footer_only_with_an_asterisk(monkeypatch, unverified, truth, shown):
+    from inforce import cli
+    out = _printed(monkeypatch, cli._print_brief, _brief(unverified, truth))
+    assert ("* marks rules not yet verified against the Act's text." in out) is shown
+    assert ("*" in out.replace("* marks", "")) is shown
+    assert "the law pack's rules are not yet verified" not in out

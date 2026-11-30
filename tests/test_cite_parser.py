@@ -48,6 +48,32 @@ def test_band_figure_variants(text):
     assert c.topic == "pit_band"
 
 
+def test_band_figure_across_a_line_wrap():
+    # The demo's rewritten answer wraps "the next ₦9,000,000" / "at 18%" across two lines.
+    text = "The next ₦2,200,000 is taxed at 15%, the next ₦9,000,000\nat 18%, the next ₦13,000,000 at 21%."
+    got = [(c.amount, c.value, c.line) for c in extract(text) if c.kind == "figure"]
+    assert got == [("2200000", 0.15, 1), ("9000000", 0.18, 1), ("13000000", 0.21, 2)]
+    [c] = [c for c in extract(text) if c.amount == "9000000"]
+    assert c.text == "next ₦9,000,000 at 18%"
+
+
+def test_figure_does_not_cross_a_paragraph_break():
+    assert [c for c in extract("the next ₦9,000,000\n\n18% of employers agree") if c.kind == "figure"] == []
+    assert [c for c in extract("capital gains\n  \n10% of firms") if c.kind == "figure"] == []
+
+
+def test_cgt_figure_across_a_line_wrap():
+    cs = [c for c in extract("companies pay capital gains tax\nat 10% of the gain") if c.kind == "figure"]
+    assert [(c.topic, c.value) for c in cs] == [("cgt", 0.1)]
+
+
+def test_cgt_figure_starts_at_the_nearest_mention():
+    # The demo's stale answer, lines 15-16.
+    text = "charged separately under the Capital Gains Tax Act, and companies pay capital\ngains tax at 10% of the gain."
+    [c] = [c for c in extract(text) if c.kind == "figure"]
+    assert (c.text, c.line, c.value) == ("capital gains tax at 10%", 1, 0.1)
+
+
 def test_cgt_figure():
     cs = [c for c in extract("companies pay capital gains tax at 10% of the gain") if c.kind == "figure"]
     assert [(c.topic, c.value) for c in cs] == [("cgt", 0.1)]

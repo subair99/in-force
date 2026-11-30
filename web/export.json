@@ -1,6 +1,6 @@
 {
  "format": 1,
- "generated": "2026-11-27",
+ "generated": "2026-11-30",
  "builtWith": "Built with Relate",
  "lawPack": {
   "file": "data/ng-tax-2026.rl",
@@ -1730,12 +1730,12 @@
   "figures": [
    {
     "topic": "pit_band",
-    "source": "\\b(?:first|next|above|over|exceeding)\\s+(?:NGN|₦|N)\\s?(?<amount>\\d[\\d,]*)[^%\\n.;]{0,25}?(?<pct>\\d+(?:\\.\\d+)?)\\s?%",
+    "source": "\\b(?:first|next|above|over|exceeding)\\s+(?:NGN|₦|N)\\s?(?<amount>\\d[\\d,]*)(?:[^%\\n.;]|\\n(?![ \\t]*\\n)){0,25}?(?<pct>\\d+(?:\\.\\d+)?)\\s?%",
     "flags": "iu"
    },
    {
     "topic": "cgt",
-    "source": "\\bcapital\\s+gains\\b[^%\\n.;]{0,60}?(?<pct>\\d+(?:\\.\\d+)?)\\s?%",
+    "source": "\\bcapital\\s+gains\\b(?:(?!capital\\s+gains)(?:[^%\\n.;]|\\n(?![ \\t]*\\n))){0,60}?(?<pct>\\d+(?:\\.\\d+)?)\\s?%",
     "flags": "iu"
    }
   ]

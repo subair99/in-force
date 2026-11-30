@@ -53,7 +53,9 @@ concepts:
 figures:
   - topic: pit_band
     # "first NGN 300,000 at 7%", "next ₦300,000 @ 11%", "over N50,000,000 ... 25%"
-    regex: '(?i)\b(?:first|next|above|over|exceeding)\s+(?:NGN|₦|N)\s?(?P<amount>\d[\d,]*)[^%\n.;]{0,25}?(?P<pct>\d+(?:\.\d+)?)\s?%'
+    # The gap may cross one line wrap ("next ₦9,000,000\nat 18%") but not a blank line.
+    regex: '(?i)\b(?:first|next|above|over|exceeding)\s+(?:NGN|₦|N)\s?(?P<amount>\d[\d,]*)(?:[^%\n.;]|\n(?![ \t]*\n)){0,25}?(?P<pct>\d+(?:\.\d+)?)\s?%'
   - topic: cgt
-    # "capital gains ... taxed at 10%"; company context is required by the rule text, not the pattern
-    regex: '(?i)\bcapital\s+gains\b[^%\n.;]{0,60}?(?P<pct>\d+(?:\.\d+)?)\s?%'
+    # "capital gains ... taxed at 10%"; company context is required by the rule text, not the pattern.
+    # The match starts at the last "capital gains" before the rate, not at "Capital Gains Tax Act".
+    regex: '(?i)\bcapital\s+gains\b(?:(?!capital\s+gains)(?:[^%\n.;]|\n(?![ \t]*\n))){0,60}?(?P<pct>\d+(?:\.\d+)?)\s?%'
