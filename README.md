@@ -12,6 +12,10 @@ Payroll code, HR policies and AI assistants written before 2026 still use the ol
 
 **Try it in your browser:** https://subair99.github.io/in-force/ (paste an answer or document; nothing leaves your browser).
 
+**Watch the 2-minute demo:** https://youtu.be/EiaPI9UG_Ew
+
+[![InForce demo video](https://img.youtube.com/vi/EiaPI9UG_Ew/maxresdefault.jpg)](https://youtu.be/EiaPI9UG_Ew)
+
 ![Claude Code fixing the demo repo through InForce: 13 stale artifacts to 0](demo/transcripts/agent-session.gif)
 
 ## First result in 60 seconds
